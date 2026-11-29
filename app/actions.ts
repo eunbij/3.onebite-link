@@ -68,3 +68,28 @@ export async function addLink(input: {
   revalidatePath("/", "layout");
   return {};
 }
+
+export async function updateLink(
+  id: string,
+  input: { title: string; description: string; folderId: string },
+): Promise<{ error?: string }> {
+  const linkId = Number(id);
+  const title = input.title.trim();
+  if (!Number.isInteger(linkId) || !title) {
+    return { error: "링크를 수정하지 못했어요" };
+  }
+
+  const supabase = createClient(await cookies());
+  const { error } = await supabase
+    .from("link")
+    .update({
+      title,
+      description: input.description.trim() || null,
+      folder_id: input.folderId ? Number(input.folderId) : null,
+    })
+    .eq("id", linkId);
+  if (error) return { error: "링크를 수정하지 못했어요" };
+
+  revalidatePath("/", "layout");
+  return {};
+}

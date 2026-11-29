@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import AppShell from "@/components/AppShell";
 import LinkGrid from "@/components/LinkGrid";
-import { fetchLinks } from "@/lib/queries";
+import { fetchFolders, fetchLinks } from "@/lib/queries";
 
 export default function Home() {
   return (
@@ -14,5 +14,6 @@ export default function Home() {
 }
 
 async function AllLinks() {
-  return <LinkGrid links={await fetchLinks()} />;
+  const [links, folders] = await Promise.all([fetchLinks(), fetchFolders()]);
+  return <LinkGrid links={links} folders={folders} />;
 }

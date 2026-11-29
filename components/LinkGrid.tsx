@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { folders, type LinkItem } from "@/lib/mock-data";
+import { useRef, useState, useTransition } from "react";
+import { updateLink } from "@/app/actions";
+import type { LinkItem } from "@/lib/mock-data";
 import { useFolders } from "./FolderProvider";
 import LinkCard from "./LinkCard";
 
@@ -10,13 +11,14 @@ const field =
 
 export default function LinkGrid({
   links,
+  folders,
   folderName,
 }: {
   links: LinkItem[];
+  folders: { id: string; name: string }[];
   folderName?: string;
 }) {
-  const { extraFolders, deletedIds, names, getLinks, removeLink, updateLink } =
-    useFolders();
+  const { getLinks, removeLink } = useFolders();
   const [target, setTarget] = useState<LinkItem | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -27,14 +29,14 @@ export default function LinkGrid({
   const [editTarget, setEditTarget] = useState<LinkItem | null>(null);
   const [form, setForm] = useState({ folder: "", title: "", description: "" });
   const editRef = useRef<HTMLDialogElement>(null);
-  const folderOptions = [...folders, ...extraFolders].filter(
-    (f) => !deletedIds.includes(f.id),
-  );
+  const [editError, setEditError] = useState("");
+  const [isPending, startTransition] = useTransition();
 
   const openEdit = (link: LinkItem) => {
     setEditTarget(link);
+    setEditError("");
     setForm({
-      folder: link.folder,
+      folder: link.folderId ?? "",
       title: link.title,
       description: link.description,
     });
@@ -43,13 +45,16 @@ export default function LinkGrid({
   const closeEdit = () => editRef.current?.close();
   const submitEdit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editTarget || !form.title.trim()) return;
-    updateLink(editTarget, {
-      folder: form.folder,
-      title: form.title.trim(),
-      description: form.description.trim(),
+    if (!editTarget || !form.title.trim() || isPending) return;
+    startTransition(async () => {
+      const result = await updateLink(editTarget.id, {
+        title: form.title,
+        description: form.description,
+        folderId: form.folder,
+      });
+      if (result.error) setEditError(result.error);
+      else closeEdit();
     });
-    closeEdit();
   };
 
   const openConfirm = (link: LinkItem) => {
@@ -96,9 +101,12 @@ export default function LinkGrid({
               onChange={(e) => setForm({ ...form, folder: e.target.value })}
               className="field w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[17px]"
             >
-              {folderOptions.map((f) => (
-                <option key={f.id} value={f.name}>
-                  {names[f.id] ?? f.name}
+              <option value="" disabled>
+                폴더를 선택하세요
+              </option>
+              {folders.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
                 </option>
               ))}
             </select>
@@ -123,6 +131,9 @@ export default function LinkGrid({
               className={`${field} resize-none`}
             />
           </label>
+          {editError && (
+            <p className="text-sm text-[var(--error)]">{editError}</p>
+          )}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -133,7 +144,7 @@ export default function LinkGrid({
             </button>
             <button
               type="submit"
-              disabled={!form.title.trim()}
+              disabled={!form.title.trim() || isPending}
               className="btn-pill rounded-full bg-[var(--accent)] px-6 py-2 text-[17px] text-white disabled:cursor-not-allowed disabled:opacity-30"
             >
               저장
