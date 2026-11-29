@@ -10,6 +10,8 @@ type Ctx = {
   removeFolder: (id: string) => void;
   addedLinks: LinkItem[];
   addLink: (link: Omit<LinkItem, "id">) => void;
+  deletedLinks: LinkItem[];
+  removeLink: (link: LinkItem) => void;
   names: Record<string, string>;
   renameFolder: (id: string, name: string) => void;
 };
@@ -41,6 +43,16 @@ export default function FolderProvider({
   const addLink = (link: Omit<LinkItem, "id">) =>
     setAddedLinks((prev) => [{ ...link, id: `added-${Date.now()}` }, ...prev]);
 
+  const [deletedLinks, setDeletedLinks] = useState<LinkItem[]>([]);
+
+  const removeLink = (link: LinkItem) => {
+    if (link.id.startsWith("added-")) {
+      setAddedLinks((prev) => prev.filter((l) => l.id !== link.id));
+    } else {
+      setDeletedLinks((prev) => [...prev, link]);
+    }
+  };
+
   const removeFolder = (id: string) => {
     setExtraFolders((prev) => prev.filter((f) => f.id !== id));
     setDeletedIds((prev) => [...prev, id]);
@@ -53,7 +65,7 @@ export default function FolderProvider({
   };
 
   return (
-    <FolderContext value={{ extraFolders, addFolder, deletedIds, removeFolder, names, renameFolder, addedLinks, addLink }}>
+    <FolderContext value={{ extraFolders, addFolder, deletedIds, removeFolder, names, renameFolder, addedLinks, addLink, deletedLinks, removeLink }}>
       {children}
     </FolderContext>
   );

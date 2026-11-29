@@ -82,6 +82,7 @@ body {
   transition: opacity 0.3s ease, color 0.3s ease;
 }
 .folder-row:hover .delete-btn,
+.card-wrap:hover .delete-btn,
 .delete-btn:focus-visible {
   opacity: 1;
 }
