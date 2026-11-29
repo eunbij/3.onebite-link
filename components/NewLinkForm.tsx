@@ -30,7 +30,8 @@ export default function NewLinkForm({ folders }: { folders: Folder[] }) {
     try {
       const res = await fetch(`/api/og?url=${encodeURIComponent(url)}`);
       const og = await res.json();
-      if (!res.ok) throw new Error(og.error ?? "링크 정보를 가져오지 못했습니다.");
+      if (!res.ok)
+        throw new Error(og.error ?? "링크 정보를 가져오지 못했습니다.");
 
       addLink({
         url: og.url,

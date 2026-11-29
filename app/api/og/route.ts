@@ -61,7 +61,8 @@ async function fetchHtml(startUrl: URL): Promise<{ html: string; url: URL }> {
       url = new URL(location, url);
       continue;
     }
-    if (!res.ok) throw new Error(`페이지를 불러오지 못했습니다. (${res.status})`);
+    if (!res.ok)
+      throw new Error(`페이지를 불러오지 못했습니다. (${res.status})`);
     const type = res.headers.get("content-type") ?? "";
     if (!type.includes("html")) return { html: "", url };
 
@@ -112,7 +113,10 @@ function parseMeta(html: string) {
 export async function GET(request: Request) {
   const raw = new URL(request.url).searchParams.get("url");
   if (!raw) {
-    return Response.json({ error: "url 파라미터가 필요합니다." }, { status: 400 });
+    return Response.json(
+      { error: "url 파라미터가 필요합니다." },
+      { status: 400 },
+    );
   }
 
   let target: URL;

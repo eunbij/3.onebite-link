@@ -4,9 +4,11 @@ import type { LinkItem } from "@/lib/mock-data";
 
 export default function LinkCard({
   link,
+  onEdit,
   onDelete,
 }: {
   link: LinkItem;
+  onEdit: (link: LinkItem) => void;
   onDelete: (link: LinkItem) => void;
 }) {
   const host = new URL(link.url).hostname.replace(/^www\./, "");
@@ -44,6 +46,25 @@ export default function LinkCard({
           </span>
         </div>
       </a>
+      <button
+        type="button"
+        aria-label={`${link.title} 링크 수정`}
+        onClick={() => onEdit(link)}
+        className="delete-btn edit-btn absolute top-3 right-12 flex size-8 items-center justify-center rounded-full bg-white/90 text-[var(--text-sub)] shadow-[0_1px_3px_rgba(0,0,0,0.15)]"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
+        </svg>
+      </button>
       <button
         type="button"
         aria-label={`${link.title} 링크 삭제`}

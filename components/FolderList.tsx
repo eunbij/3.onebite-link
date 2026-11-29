@@ -2,13 +2,25 @@
 
 import { useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { Folder } from "@/lib/mock-data";
+import type { Folder, LinkItem } from "@/lib/mock-data";
 import { useFolders } from "./FolderProvider";
 import SidebarItem from "./SidebarItem";
 
-export default function FolderList({ folders }: { folders: Folder[] }) {
-  const { extraFolders, deletedIds, removeFolder, names, renameFolder, addedLinks, deletedLinks } =
-    useFolders();
+export default function FolderList({
+  folders,
+  links,
+}: {
+  folders: Folder[];
+  links: LinkItem[];
+}) {
+  const {
+    extraFolders,
+    deletedIds,
+    removeFolder,
+    names,
+    renameFolder,
+    getLinks,
+  } = useFolders();
   const [target, setTarget] = useState<Folder | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [editTarget, setEditTarget] = useState<Folder | null>(null);
@@ -17,16 +29,14 @@ export default function FolderList({ folders }: { folders: Folder[] }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const visible = [...folders, ...extraFolders].filter(
-    (f) => !deletedIds.includes(f.id),
-  ).map((f) => ({
-    ...f,
-    name: names[f.id] ?? f.name,
-    count:
-      f.count +
-      addedLinks.filter((link) => link.folder === f.name).length -
-      deletedLinks.filter((link) => link.folder === f.name).length,
-  }));
+  const current = getLinks(links);
+  const visible = [...folders, ...extraFolders]
+    .filter((f) => !deletedIds.includes(f.id))
+    .map((f) => ({
+      ...f,
+      name: names[f.id] ?? f.name,
+      count: current.filter((link) => link.folder === f.name).length,
+    }));
 
   const openEdit = (folder: Folder) => {
     setEditTarget(folder);

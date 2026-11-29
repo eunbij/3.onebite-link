@@ -17,8 +17,9 @@
 }
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-    "Pretendard", sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+    sans-serif;
 }
 
 body {
@@ -43,21 +44,27 @@ body {
 }
 
 .card-hover {
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 .card-hover:hover {
   background: var(--card-hover);
 }
 
 .nav-item {
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 .nav-item:hover {
   background: var(--card-hover);
 }
 
 .field {
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 .field:focus {
   outline: none;
@@ -79,7 +86,9 @@ body {
 
 .delete-btn {
   opacity: 0;
-  transition: opacity 0.3s ease, color 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    color 0.3s ease;
 }
 .folder-row:hover .delete-btn,
 .card-wrap:hover .delete-btn,

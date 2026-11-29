@@ -25,12 +25,7 @@ async function FolderLinks({
 }) {
   const { id } = await params;
   const folder = folders.find((f) => f.id === id);
-  if (!folder) return <ExtraFolderView id={id} />;
+  if (!folder) return <ExtraFolderView id={id} links={links} />;
 
-  return (
-    <LinkGrid
-      links={links.filter((link) => link.folder === folder.name)}
-      folderName={folder.name}
-    />
-  );
+  return <LinkGrid links={links} folderName={folder.name} />;
 }

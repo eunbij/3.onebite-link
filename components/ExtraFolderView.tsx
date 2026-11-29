@@ -1,9 +1,16 @@
 "use client";
 
+import type { LinkItem } from "@/lib/mock-data";
 import { useFolders } from "./FolderProvider";
 import LinkGrid from "./LinkGrid";
 
-export default function ExtraFolderView({ id }: { id: string }) {
+export default function ExtraFolderView({
+  id,
+  links,
+}: {
+  id: string;
+  links: LinkItem[];
+}) {
   const { extraFolders } = useFolders();
   const folder = extraFolders.find((f) => f.id === id);
   if (!folder) {
@@ -13,5 +20,5 @@ export default function ExtraFolderView({ id }: { id: string }) {
       </p>
     );
   }
-  return <LinkGrid links={[]} folderName={folder.name} />;
+  return <LinkGrid links={links} folderName={folder.name} />;
 }

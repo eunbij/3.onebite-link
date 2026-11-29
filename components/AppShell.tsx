@@ -18,9 +18,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <aside className="w-60 shrink-0 border-r border-[var(--divider)]" />
           }
         >
-          <Sidebar folders={foldersWithCount} total={links.length} />
+          <Sidebar folders={foldersWithCount} links={links} />
         </Suspense>
-        <main className="flex-1 overflow-y-auto px-6 py-10 md:px-12">{children}</main>
+        <main className="flex-1 overflow-y-auto px-6 py-10 md:px-12">
+          {children}
+        </main>
       </div>
     </div>
   );

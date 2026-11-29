@@ -3,6 +3,8 @@
 import { createContext, useContext, useState } from "react";
 import type { Folder, LinkItem } from "@/lib/mock-data";
 
+export type LinkPatch = Pick<LinkItem, "folder" | "title" | "description">;
+
 type Ctx = {
   extraFolders: Folder[];
   addFolder: (name: string) => Folder;
@@ -11,6 +13,8 @@ type Ctx = {
   addedLinks: LinkItem[];
   addLink: (link: Omit<LinkItem, "id">) => void;
   deletedLinks: LinkItem[];
+  getLinks: (base: LinkItem[]) => LinkItem[];
+  updateLink: (link: LinkItem, patch: LinkPatch) => void;
   removeLink: (link: LinkItem) => void;
   names: Record<string, string>;
   renameFolder: (id: string, name: string) => void;
@@ -53,6 +57,24 @@ export default function FolderProvider({
     }
   };
 
+  const [edits, setEdits] = useState<Record<string, LinkPatch>>({});
+
+  const updateLink = (link: LinkItem, patch: LinkPatch) => {
+    if (link.id.startsWith("added-")) {
+      setAddedLinks((prev) =>
+        prev.map((l) => (l.id === link.id ? { ...l, ...patch } : l)),
+      );
+    } else {
+      setEdits((prev) => ({ ...prev, [link.id]: patch }));
+    }
+  };
+
+  // 추가된 링크 + 기본 링크에 수정/삭제를 반영한 최종 목록
+  const getLinks = (base: LinkItem[]) =>
+    [...addedLinks, ...base]
+      .map((l) => ({ ...l, ...edits[l.id] }))
+      .filter((l) => !deletedLinks.some((d) => d.id === l.id));
+
   const removeFolder = (id: string) => {
     setExtraFolders((prev) => prev.filter((f) => f.id !== id));
     setDeletedIds((prev) => [...prev, id]);
@@ -65,7 +87,22 @@ export default function FolderProvider({
   };
 
   return (
-    <FolderContext value={{ extraFolders, addFolder, deletedIds, removeFolder, names, renameFolder, addedLinks, addLink, deletedLinks, removeLink }}>
+    <FolderContext
+      value={{
+        extraFolders,
+        addFolder,
+        deletedIds,
+        removeFolder,
+        names,
+        renameFolder,
+        addedLinks,
+        addLink,
+        deletedLinks,
+        removeLink,
+        getLinks,
+        updateLink,
+      }}
+    >
       {children}
     </FolderContext>
   );
