@@ -1,21 +1,16 @@
 import { Suspense } from "react";
-import { cookies } from "next/headers";
-import { links } from "@/lib/mock-data";
-import { createClient } from "@/utils/supabase/server";
+import { fetchFolders, fetchLinks } from "@/lib/queries";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 
 async function SidebarWithFolders() {
-  const supabase = createClient(await cookies());
-  const { data } = await supabase
-    .from("folder")
-    .select("id, name")
-    .order("id", { ascending: true });
-
-  const folders = (data ?? []).map((folder) => ({
-    id: String(folder.id),
-    name: folder.name,
-    count: links.filter((link) => link.folder === folder.name).length,
+  const [folderRows, links] = await Promise.all([
+    fetchFolders(),
+    fetchLinks(),
+  ]);
+  const folders = folderRows.map((folder) => ({
+    ...folder,
+    count: links.filter((link) => link.folderId === folder.id).length,
   }));
 
   return <Sidebar folders={folders} links={links} />;

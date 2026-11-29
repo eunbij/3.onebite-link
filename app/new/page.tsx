@@ -1,11 +1,18 @@
+import { Suspense } from "react";
 import AppShell from "@/components/AppShell";
 import NewLinkForm from "@/components/NewLinkForm";
-import { folders } from "@/lib/mock-data";
+import { fetchFolders } from "@/lib/queries";
 
 export default function NewLinkPage() {
   return (
     <AppShell>
-      <NewLinkForm folders={folders} />
+      <Suspense fallback={null}>
+        <NewLinkFormWithFolders />
+      </Suspense>
     </AppShell>
   );
+}
+
+async function NewLinkFormWithFolders() {
+  return <NewLinkForm folders={await fetchFolders()} />;
 }

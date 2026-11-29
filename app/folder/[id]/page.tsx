@@ -1,12 +1,7 @@
 import { Suspense } from "react";
 import AppShell from "@/components/AppShell";
-import ExtraFolderView from "@/components/ExtraFolderView";
 import LinkGrid from "@/components/LinkGrid";
-import { folders, links } from "@/lib/mock-data";
-
-export function generateStaticParams() {
-  return folders.map((folder) => ({ id: folder.id }));
-}
+import { fetchFolder, fetchLinks } from "@/lib/queries";
 
 export default function FolderPage({ params }: PageProps<"/folder/[id]">) {
   return (
@@ -24,8 +19,14 @@ async function FolderLinks({
   params: PageProps<"/folder/[id]">["params"];
 }) {
   const { id } = await params;
-  const folder = folders.find((f) => f.id === id);
-  if (!folder) return <ExtraFolderView id={id} links={links} />;
+  const folder = await fetchFolder(id);
+  if (!folder) {
+    return (
+      <p className="py-20 text-center text-[var(--text-sub)]">
+        폴더를 찾을 수 없습니다.
+      </p>
+    );
+  }
 
-  return <LinkGrid links={links} folderName={folder.name} />;
+  return <LinkGrid links={await fetchLinks(folder.id)} />;
 }

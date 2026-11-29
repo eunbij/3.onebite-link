@@ -1,30 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Folder } from "@/lib/mock-data";
-import { useFolders } from "./FolderProvider";
+import { addLink } from "@/app/actions";
 
 const fieldClass =
   "field w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[17px] text-[var(--text)]";
 
-export default function NewLinkForm({ folders }: { folders: Folder[] }) {
+export default function NewLinkForm({
+  folders,
+}: {
+  folders: { id: string; name: string }[];
+}) {
   const router = useRouter();
-  const { extraFolders, deletedIds, names, addLink } = useFolders();
+  const submitting = useRef(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const options = [...folders, ...extraFolders].filter(
-    (f) => !deletedIds.includes(f.id),
-  );
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const url = String(data.get("url"));
-    const folder = options.find((f) => f.id === data.get("folder"));
-    if (!folder) return;
+    const folder = folders.find((f) => f.id === data.get("folder"));
+    if (!folder || submitting.current) return;
 
+    submitting.current = true;
     setLoading(true);
     setError("");
     try {
@@ -33,18 +33,20 @@ export default function NewLinkForm({ folders }: { folders: Folder[] }) {
       if (!res.ok)
         throw new Error(og.error ?? "링크 정보를 가져오지 못했습니다.");
 
-      addLink({
+      const result = await addLink({
         url: og.url,
         title: og.title,
         description: og.description,
         image: og.image,
-        folder: folder.name,
+        folderId: folder.id,
       });
+      if (result.error) throw new Error(result.error);
       router.push(`/folder/${folder.id}`);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "링크 정보를 가져오지 못했습니다.",
       );
+      submitting.current = false;
       setLoading(false);
     }
   };
@@ -73,9 +75,9 @@ export default function NewLinkForm({ folders }: { folders: Folder[] }) {
           <option value="" disabled>
             폴더를 선택하세요
           </option>
-          {options.map((folder) => (
+          {folders.map((folder) => (
             <option key={folder.id} value={folder.id}>
-              {names[folder.id] ?? folder.name}
+              {folder.name}
             </option>
           ))}
         </select>

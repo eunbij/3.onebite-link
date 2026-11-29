@@ -33,7 +33,7 @@ export default function FolderList({
   const visible = [...folders, ...extraFolders]
     .map((f) => ({
       ...f,
-      count: current.filter((link) => link.folder === f.name).length,
+      count: current.filter((link) => link.folderId === f.id).length,
     }));
 
   const openEdit = (folder: Folder) => {

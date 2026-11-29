@@ -32,9 +32,11 @@ export default function LinkCard({
           />
         )}
         <div className="flex flex-1 flex-col gap-3 p-6">
-          <span className="w-fit rounded-full bg-[var(--badge)] px-3 py-1 text-[13px] text-[var(--text)]">
-            {link.folder}
-          </span>
+          {link.folder && (
+            <span className="w-fit rounded-full bg-[var(--badge)] px-3 py-1 text-[13px] text-[var(--text)]">
+              {link.folder}
+            </span>
+          )}
           <h3 className="truncate text-[17px] font-semibold tracking-[-0.2px] text-[var(--text)]">
             {link.title}
           </h3>

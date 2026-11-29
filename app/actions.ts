@@ -42,3 +42,29 @@ export async function deleteFolder(id: string): Promise<{ error?: string }> {
   revalidatePath("/", "layout");
   return {};
 }
+
+export async function addLink(input: {
+  url: string;
+  title: string;
+  description: string;
+  image: string | null;
+  folderId: string;
+}): Promise<{ error?: string }> {
+  const folderId = Number(input.folderId);
+  if (!input.url || !Number.isInteger(folderId)) {
+    return { error: "링크를 추가하지 못했어요" };
+  }
+
+  const supabase = createClient(await cookies());
+  const { error } = await supabase.from("link").insert({
+    url: input.url,
+    title: input.title || null,
+    description: input.description || null,
+    thumbnail_url: input.image,
+    folder_id: folderId,
+  });
+  if (error) return { error: "링크를 추가하지 못했어요" };
+
+  revalidatePath("/", "layout");
+  return {};
+}
