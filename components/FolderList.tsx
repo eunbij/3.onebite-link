@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { Folder, LinkItem } from "@/lib/mock-data";
-import { renameFolder } from "@/app/actions";
+import { deleteFolder, renameFolder } from "@/app/actions";
 import { useFolders } from "./FolderProvider";
 import SidebarItem from "./SidebarItem";
 
@@ -16,8 +16,6 @@ export default function FolderList({
 }) {
   const {
     extraFolders,
-    deletedIds,
-    removeFolder,
     getLinks,
   } = useFolders();
   const [target, setTarget] = useState<Folder | null>(null);
@@ -26,13 +24,13 @@ export default function FolderList({
   const [editName, setEditName] = useState("");
   const editRef = useRef<HTMLDialogElement>(null);
   const [editError, setEditError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const [isPending, startTransition] = useTransition();
   const pathname = usePathname();
   const router = useRouter();
 
   const current = getLinks(links);
   const visible = [...folders, ...extraFolders]
-    .filter((f) => !deletedIds.includes(f.id))
     .map((f) => ({
       ...f,
       count: current.filter((link) => link.folder === f.name).length,
@@ -60,16 +58,23 @@ export default function FolderList({
 
   const openConfirm = (folder: Folder) => {
     setTarget(folder);
+    setDeleteError("");
     dialogRef.current?.showModal();
   };
 
   const close = () => dialogRef.current?.close();
 
   const confirm = () => {
-    if (!target) return;
-    removeFolder(target.id);
-    if (pathname === `/folder/${target.id}`) router.push("/");
-    close();
+    if (!target || isPending) return;
+    startTransition(async () => {
+      const result = await deleteFolder(target.id);
+      if (result.error) {
+        setDeleteError(result.error);
+        return;
+      }
+      if (pathname === `/folder/${target.id}`) router.push("/");
+      close();
+    });
   };
 
   return (
@@ -174,6 +179,9 @@ export default function FolderList({
           <p className="text-[var(--text-sub)]">
             &lsquo;{target?.name}&rsquo; 폴더를 정말 삭제할까요?
           </p>
+          {deleteError && (
+            <p className="text-sm text-[var(--error)]">{deleteError}</p>
+          )}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -185,7 +193,8 @@ export default function FolderList({
             <button
               type="button"
               onClick={confirm}
-              className="rounded-full bg-[var(--error)] px-6 py-2 text-[17px] text-white transition-opacity duration-300 hover:opacity-85"
+              disabled={isPending}
+              className="rounded-full disabled:cursor-not-allowed disabled:opacity-30 bg-[var(--error)] px-6 py-2 text-[17px] text-white transition-opacity duration-300 hover:opacity-85"
             >
               삭제
             </button>

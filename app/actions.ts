@@ -33,3 +33,12 @@ export async function renameFolder(
   revalidatePath("/", "layout");
   return {};
 }
+
+export async function deleteFolder(id: string): Promise<{ error?: string }> {
+  const supabase = createClient(await cookies());
+  const { error } = await supabase.from("folder").delete().eq("id", Number(id));
+  if (error) return { error: "폴더를 삭제하지 못했어요" };
+
+  revalidatePath("/", "layout");
+  return {};
+}
