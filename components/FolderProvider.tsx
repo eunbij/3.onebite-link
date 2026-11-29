@@ -8,6 +8,8 @@ type Ctx = {
   addFolder: (name: string) => Folder;
   deletedIds: string[];
   removeFolder: (id: string) => void;
+  names: Record<string, string>;
+  renameFolder: (id: string, name: string) => void;
 };
 
 const FolderContext = createContext<Ctx | null>(null);
@@ -27,6 +29,11 @@ export default function FolderProvider({
 
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
 
+  const [names, setNames] = useState<Record<string, string>>({});
+
+  const renameFolder = (id: string, name: string) =>
+    setNames((prev) => ({ ...prev, [id]: name }));
+
   const removeFolder = (id: string) => {
     setExtraFolders((prev) => prev.filter((f) => f.id !== id));
     setDeletedIds((prev) => [...prev, id]);
@@ -39,7 +46,7 @@ export default function FolderProvider({
   };
 
   return (
-    <FolderContext value={{ extraFolders, addFolder, deletedIds, removeFolder }}>
+    <FolderContext value={{ extraFolders, addFolder, deletedIds, removeFolder, names, renameFolder }}>
       {children}
     </FolderContext>
   );

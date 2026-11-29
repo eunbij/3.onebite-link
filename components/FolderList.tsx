@@ -7,15 +7,35 @@ import { useFolders } from "./FolderProvider";
 import SidebarItem from "./SidebarItem";
 
 export default function FolderList({ folders }: { folders: Folder[] }) {
-  const { extraFolders, deletedIds, removeFolder } = useFolders();
+  const { extraFolders, deletedIds, removeFolder, names, renameFolder } =
+    useFolders();
   const [target, setTarget] = useState<Folder | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [editTarget, setEditTarget] = useState<Folder | null>(null);
+  const [editName, setEditName] = useState("");
+  const editRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const router = useRouter();
 
   const visible = [...folders, ...extraFolders].filter(
     (f) => !deletedIds.includes(f.id),
-  );
+  ).map((f) => ({ ...f, name: names[f.id] ?? f.name }));
+
+  const openEdit = (folder: Folder) => {
+    setEditTarget(folder);
+    setEditName(folder.name);
+    editRef.current?.showModal();
+  };
+
+  const closeEdit = () => editRef.current?.close();
+
+  const submitEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = editName.trim();
+    if (!editTarget || !trimmed) return;
+    renameFolder(editTarget.id, trimmed);
+    closeEdit();
+  };
 
   const openConfirm = (folder: Folder) => {
     setTarget(folder);
@@ -43,6 +63,25 @@ export default function FolderList({ folders }: { folders: Folder[] }) {
             />
             <button
               type="button"
+              aria-label={`${folder.name} 폴더 이름 수정`}
+              onClick={() => openEdit(folder)}
+              className="delete-btn edit-btn absolute top-1/2 right-9 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--card-hover)] text-[var(--text-sub)]"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
+              </svg>
+            </button>
+            <button
+              type="button"
               aria-label={`${folder.name} 폴더 삭제`}
               onClick={() => openConfirm(folder)}
               className="delete-btn absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--card-hover)] text-[var(--text-sub)]"
@@ -63,6 +102,42 @@ export default function FolderList({ folders }: { folders: Folder[] }) {
           </li>
         ))}
       </ul>
+      <dialog
+        ref={editRef}
+        onClick={(e) => e.target === editRef.current && closeEdit()}
+        className="modal m-auto w-[min(420px,calc(100%-48px))] rounded-2xl bg-[var(--bg)] p-0 text-[var(--text)] shadow-[0_8px_40px_rgba(0,0,0,0.16)]"
+      >
+        <form onSubmit={submitEdit} className="flex flex-col gap-5 p-6">
+          <h2 className="text-2xl font-semibold leading-[1.2] tracking-[-0.3px]">
+            폴더 이름 수정
+          </h2>
+          <input
+            type="text"
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
+            placeholder="폴더 이름"
+            maxLength={30}
+            autoFocus
+            className="field w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[17px]"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={closeEdit}
+              className="link-hover px-4 py-2 text-[17px] text-[var(--accent)]"
+            >
+              취소
+            </button>
+            <button
+              type="submit"
+              disabled={!editName.trim()}
+              className="btn-pill rounded-full bg-[var(--accent)] px-6 py-2 text-[17px] text-white disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              저장
+            </button>
+          </div>
+        </form>
+      </dialog>
       <dialog
         ref={dialogRef}
         onClick={(e) => e.target === dialogRef.current && close()}
