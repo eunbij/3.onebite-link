@@ -1,24 +1,29 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useFolders } from "./FolderProvider";
+import { useRef, useState, useTransition } from "react";
+import { addFolder } from "@/app/actions";
 
 export default function NewFolderButton() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
-  const { addFolder } = useFolders();
+  const [error, setError] = useState("");
+  const [isPending, startTransition] = useTransition();
 
   const close = () => {
     dialogRef.current?.close();
     setName("");
+    setError("");
   };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = name.trim();
-    if (!trimmed) return;
-    addFolder(trimmed);
-    close();
+    if (!trimmed || isPending) return;
+    startTransition(async () => {
+      const result = await addFolder(trimmed);
+      if (result.error) setError(result.error);
+      else close();
+    });
   };
 
   return (
@@ -49,6 +54,7 @@ export default function NewFolderButton() {
             autoFocus
             className="field w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[17px]"
           />
+          {error && <p className="text-sm text-[var(--error)]">{error}</p>}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -59,7 +65,7 @@ export default function NewFolderButton() {
             </button>
             <button
               type="submit"
-              disabled={!name.trim()}
+              disabled={!name.trim() || isPending}
               className="btn-pill rounded-full bg-[var(--accent)] px-6 py-2 text-[17px] text-white disabled:cursor-not-allowed disabled:opacity-30"
             >
               저장
