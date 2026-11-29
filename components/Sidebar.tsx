@@ -9,10 +9,10 @@ export default function Sidebar({
   total: number;
 }) {
   return (
-    <aside className="flex w-60 shrink-0 flex-col gap-6 overflow-y-auto border-r border-zinc-200 p-4 dark:border-zinc-800">
+    <aside className="flex w-60 shrink-0 flex-col gap-8 overflow-y-auto border-r border-[var(--divider)] p-4">
       <SidebarItem label="ALL" href="/" count={total} />
       <div>
-        <h2 className="mb-2 px-3 text-xs font-semibold uppercase text-zinc-400">
+        <h2 className="mb-2 px-3 text-[13px] font-semibold uppercase tracking-wide text-[var(--text-sub)]">
           폴더
         </h2>
         <ul className="flex flex-col gap-1">

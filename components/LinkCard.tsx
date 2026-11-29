@@ -7,16 +7,20 @@ export default function LinkCard({ link }: { link: LinkItem }) {
       href={link.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 transition-shadow hover:shadow-md dark:border-zinc-800"
+      className="card-hover flex flex-col gap-3 rounded-xl bg-[var(--card)] p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
     >
-      <span className="w-fit rounded bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+      <span className="w-fit rounded-full bg-[var(--badge)] px-3 py-1 text-[13px] text-[var(--text)]">
         {link.folder}
       </span>
-      <h3 className="truncate font-semibold">{link.title}</h3>
-      <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <h3 className="truncate text-[17px] font-semibold tracking-[-0.2px] text-[var(--text)]">
+        {link.title}
+      </h3>
+      <p className="line-clamp-2 text-sm leading-[1.4] text-[var(--text-sub)]">
         {link.description}
       </p>
-      <span className="mt-auto truncate pt-2 text-xs text-zinc-400">{host}</span>
+      <span className="mt-auto truncate pt-2 text-[13px] text-[var(--text-sub)]">
+        {host}
+      </span>
     </a>
   );
 }

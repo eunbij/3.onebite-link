@@ -15,15 +15,15 @@ export default function SidebarItem({ label, href, count }: Props) {
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+      className={`nav-item flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left text-[15px] ${
         active
-          ? "bg-zinc-100 font-semibold dark:bg-zinc-800"
-          : "text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-900"
+          ? "bg-[var(--badge)] font-semibold text-[var(--text)]"
+          : "text-[var(--text-sub)]"
       }`}
     >
       <span className="truncate">{label}</span>
       {count !== undefined && (
-        <span className="ml-2 text-xs text-zinc-400">{count}</span>
+        <span className="ml-2 text-[13px] text-[var(--text-sub)]">{count}</span>
       )}
     </Link>
   );

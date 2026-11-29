@@ -2,11 +2,13 @@ import Link from "next/link";
 
 export default function Header() {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200 bg-background px-6 dark:border-zinc-800">
-      <span className="text-lg font-bold tracking-tight">한입 링크</span>
+    <header className="nav-blur z-10 flex h-12 shrink-0 items-center justify-between border-b border-[var(--divider)] px-6">
+      <span className="text-[17px] font-semibold tracking-[-0.3px] text-[var(--text)]">
+        한입 링크
+      </span>
       <Link
         href="/new"
-        className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-80"
+        className="btn-pill rounded-full bg-[var(--accent)] px-4 py-1 text-sm text-white"
       >
         + 새 링크
       </Link>
