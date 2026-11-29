@@ -93,3 +93,15 @@ export async function updateLink(
   revalidatePath("/", "layout");
   return {};
 }
+
+export async function deleteLink(id: string): Promise<{ error?: string }> {
+  const linkId = Number(id);
+  if (!Number.isInteger(linkId)) return { error: "링크를 삭제하지 못했어요" };
+
+  const supabase = createClient(await cookies());
+  const { error } = await supabase.from("link").delete().eq("id", linkId);
+  if (error) return { error: "링크를 삭제하지 못했어요" };
+
+  revalidatePath("/", "layout");
+  return {};
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { updateLink } from "@/app/actions";
+import { deleteLink, updateLink } from "@/app/actions";
 import type { LinkItem } from "@/lib/mock-data";
 import { useFolders } from "./FolderProvider";
 import LinkCard from "./LinkCard";
@@ -18,7 +18,7 @@ export default function LinkGrid({
   folders: { id: string; name: string }[];
   folderName?: string;
 }) {
-  const { getLinks, removeLink } = useFolders();
+  const { getLinks } = useFolders();
   const [target, setTarget] = useState<LinkItem | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -30,6 +30,7 @@ export default function LinkGrid({
   const [form, setForm] = useState({ folder: "", title: "", description: "" });
   const editRef = useRef<HTMLDialogElement>(null);
   const [editError, setEditError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const openEdit = (link: LinkItem) => {
@@ -59,12 +60,17 @@ export default function LinkGrid({
 
   const openConfirm = (link: LinkItem) => {
     setTarget(link);
+    setDeleteError("");
     dialogRef.current?.showModal();
   };
   const close = () => dialogRef.current?.close();
   const confirm = () => {
-    if (target) removeLink(target);
-    close();
+    if (!target || isPending) return;
+    startTransition(async () => {
+      const result = await deleteLink(target.id);
+      if (result.error) setDeleteError(result.error);
+      else close();
+    });
   };
 
   return (
@@ -164,6 +170,9 @@ export default function LinkGrid({
           <p className="text-[var(--text-sub)]">
             &lsquo;{target?.title}&rsquo; 링크를 정말 삭제할까요?
           </p>
+          {deleteError && (
+            <p className="text-sm text-[var(--error)]">{deleteError}</p>
+          )}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -175,7 +184,8 @@ export default function LinkGrid({
             <button
               type="button"
               onClick={confirm}
-              className="rounded-full bg-[var(--error)] px-6 py-2 text-[17px] text-white transition-opacity duration-300 hover:opacity-85"
+              disabled={isPending}
+              className="rounded-full disabled:cursor-not-allowed disabled:opacity-30 bg-[var(--error)] px-6 py-2 text-[17px] text-white transition-opacity duration-300 hover:opacity-85"
             >
               삭제
             </button>
