@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { Folder, LinkItem } from "@/lib/mock-data";
+import { renameFolder } from "@/app/actions";
 import { useFolders } from "./FolderProvider";
 import SidebarItem from "./SidebarItem";
 
@@ -17,8 +18,6 @@ export default function FolderList({
     extraFolders,
     deletedIds,
     removeFolder,
-    names,
-    renameFolder,
     getLinks,
   } = useFolders();
   const [target, setTarget] = useState<Folder | null>(null);
@@ -26,6 +25,8 @@ export default function FolderList({
   const [editTarget, setEditTarget] = useState<Folder | null>(null);
   const [editName, setEditName] = useState("");
   const editRef = useRef<HTMLDialogElement>(null);
+  const [editError, setEditError] = useState("");
+  const [isPending, startTransition] = useTransition();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -34,13 +35,13 @@ export default function FolderList({
     .filter((f) => !deletedIds.includes(f.id))
     .map((f) => ({
       ...f,
-      name: names[f.id] ?? f.name,
       count: current.filter((link) => link.folder === f.name).length,
     }));
 
   const openEdit = (folder: Folder) => {
     setEditTarget(folder);
     setEditName(folder.name);
+    setEditError("");
     editRef.current?.showModal();
   };
 
@@ -49,9 +50,12 @@ export default function FolderList({
   const submitEdit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = editName.trim();
-    if (!editTarget || !trimmed) return;
-    renameFolder(editTarget.id, trimmed);
-    closeEdit();
+    if (!editTarget || !trimmed || isPending) return;
+    startTransition(async () => {
+      const result = await renameFolder(editTarget.id, trimmed);
+      if (result.error) setEditError(result.error);
+      else closeEdit();
+    });
   };
 
   const openConfirm = (folder: Folder) => {
@@ -137,6 +141,9 @@ export default function FolderList({
             autoFocus
             className="field w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[17px]"
           />
+          {editError && (
+            <p className="text-sm text-[var(--error)]">{editError}</p>
+          )}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -147,7 +154,7 @@ export default function FolderList({
             </button>
             <button
               type="submit"
-              disabled={!editName.trim()}
+              disabled={!editName.trim() || isPending}
               className="btn-pill rounded-full bg-[var(--accent)] px-6 py-2 text-[17px] text-white disabled:cursor-not-allowed disabled:opacity-30"
             >
               저장

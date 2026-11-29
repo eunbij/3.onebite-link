@@ -15,3 +15,21 @@ export async function addFolder(name: string): Promise<{ error?: string }> {
   revalidatePath("/", "layout");
   return {};
 }
+
+export async function renameFolder(
+  id: string,
+  name: string,
+): Promise<{ error?: string }> {
+  const trimmed = name.trim();
+  if (!trimmed) return { error: "폴더 이름을 입력해주세요" };
+
+  const supabase = createClient(await cookies());
+  const { error } = await supabase
+    .from("folder")
+    .update({ name: trimmed })
+    .eq("id", Number(id));
+  if (error) return { error: "폴더 이름을 수정하지 못했어요" };
+
+  revalidatePath("/", "layout");
+  return {};
+}
