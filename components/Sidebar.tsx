@@ -1,4 +1,5 @@
 import type { Folder } from "@/lib/mock-data";
+import FolderList from "./FolderList";
 import SidebarItem from "./SidebarItem";
 
 export default function Sidebar({
@@ -15,17 +16,7 @@ export default function Sidebar({
         <h2 className="mb-2 px-3 text-[13px] font-semibold uppercase tracking-wide text-[var(--text-sub)]">
           폴더
         </h2>
-        <ul className="flex flex-col gap-1">
-          {folders.map((folder) => (
-            <li key={folder.id}>
-              <SidebarItem
-                label={folder.name}
-                href={`/folder/${folder.id}`}
-                count={folder.count}
-              />
-            </li>
-          ))}
-        </ul>
+        <FolderList folders={folders} />
       </div>
     </aside>
   );

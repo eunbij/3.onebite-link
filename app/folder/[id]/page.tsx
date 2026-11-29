@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
 import AppShell from "@/components/AppShell";
+import ExtraFolderView from "@/components/ExtraFolderView";
 import LinkGrid from "@/components/LinkGrid";
 import { folders, links } from "@/lib/mock-data";
 
@@ -25,7 +25,7 @@ async function FolderLinks({
 }) {
   const { id } = await params;
   const folder = folders.find((f) => f.id === id);
-  if (!folder) notFound();
+  if (!folder) return <ExtraFolderView id={id} />;
 
   return (
     <LinkGrid links={links.filter((link) => link.folder === folder.name)} />

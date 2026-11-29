@@ -66,3 +66,12 @@ body {
 .field::placeholder {
   color: var(--placeholder);
 }
+
+.link-hover:hover {
+  text-decoration: underline;
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
+}
