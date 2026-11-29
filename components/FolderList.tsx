@@ -1,22 +1,98 @@
 "use client";
 
+import { useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import type { Folder } from "@/lib/mock-data";
 import { useFolders } from "./FolderProvider";
 import SidebarItem from "./SidebarItem";
 
 export default function FolderList({ folders }: { folders: Folder[] }) {
-  const { extraFolders } = useFolders();
+  const { extraFolders, deletedIds, removeFolder } = useFolders();
+  const [target, setTarget] = useState<Folder | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const visible = [...folders, ...extraFolders].filter(
+    (f) => !deletedIds.includes(f.id),
+  );
+
+  const openConfirm = (folder: Folder) => {
+    setTarget(folder);
+    dialogRef.current?.showModal();
+  };
+
+  const close = () => dialogRef.current?.close();
+
+  const confirm = () => {
+    if (!target) return;
+    removeFolder(target.id);
+    if (pathname === `/folder/${target.id}`) router.push("/");
+    close();
+  };
+
   return (
-    <ul className="flex flex-col gap-1">
-      {[...folders, ...extraFolders].map((folder) => (
-        <li key={folder.id}>
-          <SidebarItem
-            label={folder.name}
-            href={`/folder/${folder.id}`}
-            count={folder.count}
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="flex flex-col gap-1">
+        {visible.map((folder) => (
+          <li key={folder.id} className="folder-row relative">
+            <SidebarItem
+              label={folder.name}
+              href={`/folder/${folder.id}`}
+              count={folder.count}
+            />
+            <button
+              type="button"
+              aria-label={`${folder.name} 폴더 삭제`}
+              onClick={() => openConfirm(folder)}
+              className="delete-btn absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--card-hover)] text-[var(--text-sub)]"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+              </svg>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <dialog
+        ref={dialogRef}
+        onClick={(e) => e.target === dialogRef.current && close()}
+        className="modal m-auto w-[min(420px,calc(100%-48px))] rounded-2xl bg-[var(--bg)] p-0 text-[var(--text)] shadow-[0_8px_40px_rgba(0,0,0,0.16)]"
+      >
+        <div className="flex flex-col gap-5 p-6">
+          <h2 className="text-2xl font-semibold leading-[1.2] tracking-[-0.3px]">
+            폴더 삭제
+          </h2>
+          <p className="text-[var(--text-sub)]">
+            &lsquo;{target?.name}&rsquo; 폴더를 정말 삭제할까요?
+          </p>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={close}
+              className="link-hover px-4 py-2 text-[17px] text-[var(--accent)]"
+            >
+              취소
+            </button>
+            <button
+              type="button"
+              onClick={confirm}
+              className="rounded-full bg-[var(--error)] px-6 py-2 text-[17px] text-white transition-opacity duration-300 hover:opacity-85"
+            >
+              삭제
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }

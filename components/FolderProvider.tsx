@@ -6,6 +6,8 @@ import type { Folder } from "@/lib/mock-data";
 type Ctx = {
   extraFolders: Folder[];
   addFolder: (name: string) => Folder;
+  deletedIds: string[];
+  removeFolder: (id: string) => void;
 };
 
 const FolderContext = createContext<Ctx | null>(null);
@@ -23,6 +25,13 @@ export default function FolderProvider({
 }) {
   const [extraFolders, setExtraFolders] = useState<Folder[]>([]);
 
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+
+  const removeFolder = (id: string) => {
+    setExtraFolders((prev) => prev.filter((f) => f.id !== id));
+    setDeletedIds((prev) => [...prev, id]);
+  };
+
   const addFolder = (name: string) => {
     const folder: Folder = { id: `custom-${Date.now()}`, name, count: 0 };
     setExtraFolders((prev) => [...prev, folder]);
@@ -30,7 +39,7 @@ export default function FolderProvider({
   };
 
   return (
-    <FolderContext value={{ extraFolders, addFolder }}>
+    <FolderContext value={{ extraFolders, addFolder, deletedIds, removeFolder }}>
       {children}
     </FolderContext>
   );
