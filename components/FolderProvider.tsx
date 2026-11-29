@@ -1,13 +1,15 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import type { Folder } from "@/lib/mock-data";
+import type { Folder, LinkItem } from "@/lib/mock-data";
 
 type Ctx = {
   extraFolders: Folder[];
   addFolder: (name: string) => Folder;
   deletedIds: string[];
   removeFolder: (id: string) => void;
+  addedLinks: LinkItem[];
+  addLink: (link: Omit<LinkItem, "id">) => void;
   names: Record<string, string>;
   renameFolder: (id: string, name: string) => void;
 };
@@ -34,6 +36,11 @@ export default function FolderProvider({
   const renameFolder = (id: string, name: string) =>
     setNames((prev) => ({ ...prev, [id]: name }));
 
+  const [addedLinks, setAddedLinks] = useState<LinkItem[]>([]);
+
+  const addLink = (link: Omit<LinkItem, "id">) =>
+    setAddedLinks((prev) => [{ ...link, id: `added-${Date.now()}` }, ...prev]);
+
   const removeFolder = (id: string) => {
     setExtraFolders((prev) => prev.filter((f) => f.id !== id));
     setDeletedIds((prev) => [...prev, id]);
@@ -46,7 +53,7 @@ export default function FolderProvider({
   };
 
   return (
-    <FolderContext value={{ extraFolders, addFolder, deletedIds, removeFolder, names, renameFolder }}>
+    <FolderContext value={{ extraFolders, addFolder, deletedIds, removeFolder, names, renameFolder, addedLinks, addLink }}>
       {children}
     </FolderContext>
   );

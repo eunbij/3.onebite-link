@@ -5,6 +5,7 @@ export type LinkItem = {
   description: string;
   url: string;
   folder: string;
+  image?: string | null;
 };
 
 export const folders: Folder[] = [

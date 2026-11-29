@@ -7,7 +7,7 @@ import { useFolders } from "./FolderProvider";
 import SidebarItem from "./SidebarItem";
 
 export default function FolderList({ folders }: { folders: Folder[] }) {
-  const { extraFolders, deletedIds, removeFolder, names, renameFolder } =
+  const { extraFolders, deletedIds, removeFolder, names, renameFolder, addedLinks } =
     useFolders();
   const [target, setTarget] = useState<Folder | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -19,7 +19,12 @@ export default function FolderList({ folders }: { folders: Folder[] }) {
 
   const visible = [...folders, ...extraFolders].filter(
     (f) => !deletedIds.includes(f.id),
-  ).map((f) => ({ ...f, name: names[f.id] ?? f.name }));
+  ).map((f) => ({
+    ...f,
+    name: names[f.id] ?? f.name,
+    count:
+      f.count + addedLinks.filter((link) => link.folder === f.name).length,
+  }));
 
   const openEdit = (folder: Folder) => {
     setEditTarget(folder);

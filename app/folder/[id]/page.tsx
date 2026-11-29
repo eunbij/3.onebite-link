@@ -28,6 +28,9 @@ async function FolderLinks({
   if (!folder) return <ExtraFolderView id={id} />;
 
   return (
-    <LinkGrid links={links.filter((link) => link.folder === folder.name)} />
+    <LinkGrid
+      links={links.filter((link) => link.folder === folder.name)}
+      folderName={folder.name}
+    />
   );
 }
