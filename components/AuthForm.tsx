@@ -32,6 +32,22 @@ function signupErrorMessage(error: { code?: string; message: string }) {
   }
 }
 
+function loginErrorMessage(error: { code?: string }) {
+  switch (error.code) {
+    case "invalid_credentials":
+      return "이메일 또는 비밀번호가 올바르지 않습니다.";
+    case "email_not_confirmed":
+      return "이메일 인증이 완료되지 않았습니다. 메일함을 확인해주세요.";
+    case "validation_failed":
+    case "email_address_invalid":
+      return "올바른 이메일 형식이 아닙니다.";
+    case "over_request_rate_limit":
+      return "요청이 너무 많습니다. 잠시 후 다시 시도해주세요.";
+    default:
+      return "로그인에 실패했습니다. 잠시 후 다시 시도해주세요.";
+  }
+}
+
 export default function AuthForm({ mode }: Props) {
   const isSignup = mode === "signup";
   const router = useRouter();
@@ -55,8 +71,25 @@ export default function AuthForm({ mode }: Props) {
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // 로그인 기능은 아직 구현하지 않음
-    if (!isSignup || !filled || submitting.current) return;
+    if (!filled || submitting.current) return;
+
+    if (!isSignup) {
+      submitting.current = true;
+      setLoading(true);
+      const { error } = await createClient().auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        setToast(loginErrorMessage(error));
+        submitting.current = false;
+        setLoading(false);
+        return;
+      }
+      router.push("/");
+      router.refresh();
+      return;
+    }
 
     if (password !== passwordConfirm) {
       setToast("비밀번호가 일치하지 않습니다.");
@@ -100,7 +133,9 @@ export default function AuthForm({ mode }: Props) {
             한입 링크
           </span>
           <p className="text-[17px] text-[var(--text-sub)]">
-            {isSignup ? "새 계정을 만들어 보세요" : "로그인하고 링크를 모아보세요"}
+            {isSignup
+              ? "새 계정을 만들어 보세요"
+              : "로그인하고 링크를 모아보세요"}
           </p>
         </div>
 
@@ -111,7 +146,7 @@ export default function AuthForm({ mode }: Props) {
             name="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-           
+
             autoComplete="email"
             placeholder="name@example.com"
             className={fieldClass}
@@ -124,7 +159,7 @@ export default function AuthForm({ mode }: Props) {
             name="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-           
+
             autoComplete={isSignup ? "new-password" : "current-password"}
             placeholder="비밀번호"
             className={fieldClass}
@@ -132,13 +167,15 @@ export default function AuthForm({ mode }: Props) {
         </label>
         {isSignup && (
           <label className="flex flex-col gap-2">
-            <span className="text-sm text-[var(--text-sub)]">비밀번호 확인</span>
+            <span className="text-sm text-[var(--text-sub)]">
+              비밀번호 확인
+            </span>
             <input
               type="password"
               name="passwordConfirm"
               value={passwordConfirm}
               onChange={(e) => setPasswordConfirm(e.target.value)}
-             
+
               autoComplete="new-password"
               placeholder="비밀번호 확인"
               className={fieldClass}
@@ -151,7 +188,13 @@ export default function AuthForm({ mode }: Props) {
           disabled={!filled || loading}
           className="btn-pill mt-2 w-full rounded-full bg-[var(--accent)] px-6 py-3 text-[17px] text-white disabled:cursor-not-allowed disabled:opacity-30"
         >
-          {isSignup ? (loading ? "가입 중…" : "회원가입") : "로그인"}
+          {isSignup
+            ? loading
+              ? "가입 중…"
+              : "회원가입"
+            : loading
+              ? "로그인 중…"
+              : "로그인"}
         </button>
 
         <p className="text-center text-sm text-[var(--text-sub)]">
