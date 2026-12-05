@@ -7,14 +7,21 @@ import type { Folder, LinkItem } from "@/lib/mock-data";
 async function getSupabase() {
   const cookieStore = await cookies();
   await io();
-  return createClient(cookieStore);
+  const supabase = createClient(cookieStore);
+  // 현재 로그인한 사용자의 데이터만 불러오기 위해 사용자 id를 함께 반환한다.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return { supabase, userId: user?.id ?? null };
 }
 
 export async function fetchFolders(): Promise<Pick<Folder, "id" | "name">[]> {
-  const supabase = await getSupabase();
+  const { supabase, userId } = await getSupabase();
+  if (!userId) return [];
   const { data } = await supabase
-    .from("folder")
+    .from("folders")
     .select("id, name")
+    .eq("user_id", userId)
     .order("id", { ascending: true });
   return (data ?? []).map((f) => ({ id: String(f.id), name: f.name }));
 }
@@ -22,21 +29,27 @@ export async function fetchFolders(): Promise<Pick<Folder, "id" | "name">[]> {
 export async function fetchFolder(id: string) {
   const numeric = Number(id);
   if (!Number.isInteger(numeric)) return null;
-  const supabase = await getSupabase();
+  const { supabase, userId } = await getSupabase();
+  if (!userId) return null;
   const { data } = await supabase
-    .from("folder")
+    .from("folders")
     .select("id, name")
     .eq("id", numeric)
+    .eq("user_id", userId)
     .maybeSingle();
   return data ? { id: String(data.id), name: data.name as string } : null;
 }
 
 // folderId를 주면 해당 폴더의 링크만, 없으면 전체 링크를 최신순으로 가져온다.
 export async function fetchLinks(folderId?: string): Promise<LinkItem[]> {
-  const supabase = await getSupabase();
+  const { supabase, userId } = await getSupabase();
+  if (!userId) return [];
   let query = supabase
-    .from("link")
-    .select("id, url, title, description, thumbnail_url, folder_id, folder(name)")
+    .from("links")
+    .select(
+      "id, url, title, description, thumbnail_url, folder_id, folders(name)",
+    )
+    .eq("user_id", userId)
     .order("id", { ascending: false });
   if (folderId) query = query.eq("folder_id", Number(folderId));
 
@@ -49,7 +62,7 @@ export async function fetchLinks(folderId?: string): Promise<LinkItem[]> {
     description: string | null;
     thumbnail_url: string | null;
     folder_id: number | null;
-    folder: { name: string } | null;
+    folders: { name: string } | null;
   }[];
   return rows.map((row) => ({
     id: String(row.id),
@@ -57,7 +70,7 @@ export async function fetchLinks(folderId?: string): Promise<LinkItem[]> {
     title: row.title || row.url,
     description: row.description ?? "",
     image: row.thumbnail_url,
-    folder: row.folder?.name ?? "",
+    folder: row.folders?.name ?? "",
     folderId: row.folder_id === null ? null : String(row.folder_id),
   }));
 }

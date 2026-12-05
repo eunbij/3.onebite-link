@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 
 export default function LogoutButton() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   const logout = async () => {
@@ -16,8 +14,9 @@ export default function LogoutButton() {
       setLoading(false);
       return;
     }
-    router.push("/login");
-    router.refresh();
+    // 계정이 바뀌므로 전체 새로고침으로 클라이언트 상태와 캐시를 초기화한다.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/login");
   };
 
   return (

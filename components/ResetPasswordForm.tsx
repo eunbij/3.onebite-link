@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { useToast } from "./useToast";
 
@@ -24,7 +23,6 @@ function errorMessage(error: { code?: string }) {
 }
 
 export default function ResetPasswordForm() {
-  const router = useRouter();
   const submitting = useRef(false);
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -62,8 +60,9 @@ export default function ResetPasswordForm() {
       return;
     }
     showSuccess("비밀번호가 변경되었습니다.");
-    router.push("/");
-    router.refresh();
+    // 계정이 바뀌므로 전체 새로고침으로 클라이언트 상태와 캐시를 초기화한다.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
   };
 
   return (

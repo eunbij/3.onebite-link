@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 
 const fieldClass =
@@ -50,7 +49,6 @@ function loginErrorMessage(error: { code?: string }) {
 
 export default function AuthForm({ mode }: Props) {
   const isSignup = mode === "signup";
-  const router = useRouter();
   const submitting = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -102,8 +100,9 @@ export default function AuthForm({ mode }: Props) {
         setLoading(false);
         return;
       }
-      router.push("/");
-      router.refresh();
+      // 계정이 바뀌므로 전체 새로고침으로 클라이언트 상태와 캐시를 초기화한다.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/");
       return;
     }
 
@@ -124,8 +123,9 @@ export default function AuthForm({ mode }: Props) {
       setLoading(false);
       return;
     }
-    router.push("/");
-    router.refresh();
+    // 계정이 바뀌므로 전체 새로고침으로 클라이언트 상태와 캐시를 초기화한다.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
   };
 
   return (
