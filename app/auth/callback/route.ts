@@ -16,5 +16,7 @@ export async function GET(request: NextRequest) {
     if (!error) return NextResponse.redirect(`${origin}${safeNext}`);
   }
 
-  return NextResponse.redirect(`${origin}/forgot-password`);
+  const failedPath =
+    safeNext === "/reset-password" ? "/forgot-password" : "/login";
+  return NextResponse.redirect(`${origin}${failedPath}`);
 }

@@ -69,6 +69,22 @@ export default function AuthForm({ mode }: Props) {
     password !== "" &&
     (!isSignup || passwordConfirm !== "");
 
+  const kakaoLogin = async () => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setLoading(true);
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider: "kakao",
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=/` },
+    });
+    // 성공하면 카카오 로그인 페이지로 이동하므로 실패한 경우만 여기로 온다.
+    if (error) {
+      setToast("카카오 로그인에 실패했습니다. 잠시 후 다시 시도해주세요.");
+      submitting.current = false;
+      setLoading(false);
+    }
+  };
+
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!filled || submitting.current) return;
@@ -196,6 +212,25 @@ export default function AuthForm({ mode }: Props) {
               ? "로그인 중…"
               : "로그인"}
         </button>
+
+        {!isSignup && (
+          <button
+            type="button"
+            onClick={kakaoLogin}
+            disabled={loading}
+            aria-label="카카오 로그인"
+            className="-mt-2 block w-full disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/kakao_login_large_wide.png"
+              alt="카카오 로그인"
+              width={600}
+              height={90}
+              className="h-auto w-full"
+            />
+          </button>
+        )}
 
         {!isSignup && (
           <p className="-mb-2 text-center text-sm">
