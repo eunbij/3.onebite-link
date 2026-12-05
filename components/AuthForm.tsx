@@ -197,6 +197,17 @@ export default function AuthForm({ mode }: Props) {
               : "로그인"}
         </button>
 
+        {!isSignup && (
+          <p className="-mb-2 text-center text-sm">
+            <Link
+              href="/forgot-password"
+              className="link-hover text-[var(--text-sub)]"
+            >
+              비밀번호를 잊으셨나요?
+            </Link>
+          </p>
+        )}
+
         <p className="text-center text-sm text-[var(--text-sub)]">
           {isSignup ? "이미 계정이 있으신가요? " : "계정이 없으신가요? "}
           <Link
