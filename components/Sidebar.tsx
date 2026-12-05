@@ -1,6 +1,7 @@
 import type { Folder, LinkItem } from "@/lib/mock-data";
 import FolderList from "./FolderList";
 import AllLinkItem from "./AllLinkItem";
+import LogoutButton from "./LogoutButton";
 
 export default function Sidebar({
   folders,
@@ -17,6 +18,9 @@ export default function Sidebar({
           폴더
         </h2>
         <FolderList folders={folders} links={links} />
+      </div>
+      <div className="sticky bottom-0 mt-auto border-t border-[var(--divider)] bg-[var(--bg)] pt-2">
+        <LogoutButton />
       </div>
     </aside>
   );

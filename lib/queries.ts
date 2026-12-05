@@ -1,9 +1,17 @@
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 import type { Folder, LinkItem } from "@/lib/mock-data";
 
+// 로그인 세션 검증에서 Date.now()를 쓰므로, 프리렌더링에서 제외하기 위해 io()를 먼저 호출한다.
+async function getSupabase() {
+  const cookieStore = await cookies();
+  await io();
+  return createClient(cookieStore);
+}
+
 export async function fetchFolders(): Promise<Pick<Folder, "id" | "name">[]> {
-  const supabase = createClient(await cookies());
+  const supabase = await getSupabase();
   const { data } = await supabase
     .from("folder")
     .select("id, name")
@@ -14,7 +22,7 @@ export async function fetchFolders(): Promise<Pick<Folder, "id" | "name">[]> {
 export async function fetchFolder(id: string) {
   const numeric = Number(id);
   if (!Number.isInteger(numeric)) return null;
-  const supabase = createClient(await cookies());
+  const supabase = await getSupabase();
   const { data } = await supabase
     .from("folder")
     .select("id, name")
@@ -25,7 +33,7 @@ export async function fetchFolder(id: string) {
 
 // folderId를 주면 해당 폴더의 링크만, 없으면 전체 링크를 최신순으로 가져온다.
 export async function fetchLinks(folderId?: string): Promise<LinkItem[]> {
-  const supabase = createClient(await cookies());
+  const supabase = await getSupabase();
   let query = supabase
     .from("link")
     .select("id, url, title, description, thumbnail_url, folder_id, folder(name)")
