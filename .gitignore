@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+public/kakao_login_large_narrow.png
+public/kakao_login_medium_narrow.png
+public/kakao_login_large_wide.png
+public/kakao_login_medium_wide.png
