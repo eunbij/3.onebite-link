@@ -1,6 +1,7 @@
 import type { Folder, LinkItem } from "@/lib/mock-data";
 import FolderList from "./FolderList";
 import AllLinkItem from "./AllLinkItem";
+import Link from "next/link";
 import LogoutButton from "./LogoutButton";
 
 export default function Sidebar({
@@ -21,6 +22,12 @@ export default function Sidebar({
       </div>
       <div className="sticky bottom-0 mt-auto border-t border-[var(--divider)] bg-[var(--bg)] pt-2">
         <LogoutButton />
+        <Link
+          href="/privacy"
+          className="nav-item block rounded-[10px] px-3 py-2 text-[13px] text-[var(--text-sub)]"
+        >
+          개인정보 처리방침
+        </Link>
       </div>
     </aside>
   );

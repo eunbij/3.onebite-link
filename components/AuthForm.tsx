@@ -252,6 +252,16 @@ export default function AuthForm({ mode }: Props) {
             {isSignup ? "로그인" : "회원가입"}
           </Link>
         </p>
+
+        {isSignup && (
+          <p className="-mt-2 text-center text-[13px] text-[var(--text-sub)]">
+            회원가입 시 이메일 등 개인정보가 수집되며, 자세한 내용은{" "}
+            <Link href="/privacy" className="link-hover underline">
+              개인정보 처리방침
+            </Link>
+            에서 확인할 수 있습니다.
+          </p>
+        )}
       </form>
     </div>
   );
