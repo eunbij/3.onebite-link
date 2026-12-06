@@ -144,7 +144,7 @@ export default function AuthForm({ mode }: Props) {
       >
         <div className="mb-4 flex flex-col items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" width={56} height={56} />
+          <img src="/logo.svg" alt="" width={56} height={56} />
           <span className="text-[28px] font-semibold tracking-[-0.3px] text-[var(--text)]">
             한입 링크
           </span>

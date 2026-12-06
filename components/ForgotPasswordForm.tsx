@@ -54,7 +54,7 @@ export default function ForgotPasswordForm() {
       <div className="flex min-h-screen items-center justify-center px-6 py-10">
         <div className="flex w-full max-w-[400px] flex-col items-center gap-5 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" width={56} height={56} />
+          <img src="/logo.svg" alt="" width={56} height={56} />
           <h1 className="text-[28px] font-semibold tracking-[-0.3px] text-[var(--text)]">
             이메일을 발송했습니다
           </h1>
@@ -94,7 +94,7 @@ export default function ForgotPasswordForm() {
       >
         <div className="mb-4 flex flex-col items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" width={56} height={56} />
+          <img src="/logo.svg" alt="" width={56} height={56} />
           <span className="text-[28px] font-semibold tracking-[-0.3px] text-[var(--text)]">
             비밀번호 찾기
           </span>
